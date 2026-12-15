@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-app-forms-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiAppForms",
+  "ontologySha256": "9d82deea89cdb0920c5e9b7f329cca21695727a8455a437df656e749168e81ad",
+  "ontologyMetadataSha256": "29aa7a72c26d10b65102f2ab5bd3e97318f58310895c2091311fbd495690c0b1",
+  "sdkTreeSha256": "d60709cc75bd299bfb31d78dbc7c8cf17e93255ee78525dcc2ffc9288572d92e",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "ea3494865bc2ebe95111712d441fe84245410a3b12496ef09906ccdc91d2becb"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "ab1d52ae9d458d73a3b8fa0d171d450ea6efe7a11cc168c2deb6287583eca127"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "d21acf7408c226f0b11601d50d2a9e86bb7f83fe472cc296fe2f1e411b9fa8d0"
+    },
+    {
+      "path": "sdk/ontology/actions/deployBuildArtifact.ts",
+      "sha256": "228d03238c43bcfe2ad1e6a5e3cb179c5b4e189c11944ab41eb75217af30e47b"
+    },
+    {
+      "path": "sdk/ontology/actions/executeMigration.ts",
+      "sha256": "816afd42ab97c6d6e00816aacf192d2d723ae685c32a863bff41aa4ee8fc0f21"
+    },
+    {
+      "path": "sdk/ontology/actions/lockKotodamaSpec.ts",
+      "sha256": "5fd4e9c8eed7a209de56d271eb69f6ba5589ada684804567047a32c5c9aa119c"
+    },
+    {
+      "path": "sdk/ontology/actions/resolveDependencies.ts",
+      "sha256": "59568ff39e80d8ffaf5aa211ae49ad6c7b97e223ab8c8e9e8c117ff4cdf6452f"
+    },
+    {
+      "path": "sdk/ontology/actions/triggerFormBuild.ts",
+      "sha256": "74e3780ca25fa9bee9d22c7030412f272c85f40666052ce3ffef4b4185c03048"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "57bf657ef43c6213f94163b488b4bbd2fc2adaf2af92fd5383064273921ab48f"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "68793eba7ec020378324b5d70f670538d3bf087fdbf1cc63e83072d748463d21"
+    },
+    {
+      "path": "sdk/ontology/objects/BuildArtifact.ts",
+      "sha256": "7fd337d79a245d6689b1c160e299d676c6f376d4c20cf95a3e4da84acc05e27a"
+    },
+    {
+      "path": "sdk/ontology/objects/DependencyManifest.ts",
+      "sha256": "64b6ccb5a716e47149063ca4133458ffd0a8b4b590c8de765811a16f3787ed29"
+    },
+    {
+      "path": "sdk/ontology/objects/FormApplication.ts",
+      "sha256": "9bf72cd58103a1ea9d4cd6bf59444a6e795e5e188e15432a7edf6c2f0eca7363"
+    },
+    {
+      "path": "sdk/ontology/objects/KotodamaSpec.ts",
+      "sha256": "81d2d410a05feaca2e5103b5d0ff9da2a15ff46f41e09d975a902554462fd654"
+    },
+    {
+      "path": "sdk/ontology/objects/MigrationRecord.ts",
+      "sha256": "1b68af97e1f55873d8e69125c1320d5c87737bcfc1f37f03d5af46046b50e656"
+    },
+    {
+      "path": "sdk/ontology/objects/PageTemplate.ts",
+      "sha256": "5f0d5775b5589916b31b5ae00f78e3fd90911409fcc2d6b32a31531b7d6b75d4"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
