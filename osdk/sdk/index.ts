@@ -14,8 +14,10 @@ export {
   BuildArtifact,
   DependencyManifest,
   FormApplication,
+  RepositoryAnchor,
   KotodamaSpec,
   MigrationRecord,
+  SekaiShushuDomain,
   PageTemplate,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';

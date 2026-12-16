@@ -2,9 +2,11 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { BuildArtifact } from './BuildArtifact.js';
-import type { KotodamaSpec } from './KotodamaSpec.js';
-import type { PageTemplate } from './PageTemplate.js';
 import type { DependencyManifest } from './DependencyManifest.js';
+import type { KotodamaSpec } from './KotodamaSpec.js';
+import type { MigrationRecord } from './MigrationRecord.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,39 +22,56 @@ import type {
 
 export namespace FormApplication {
   export type PropertyKeys =
-    | 'applicationName'
-    | 'buildTool'
+    | 'appName'
+    | 'buildCount'
+    | 'buildStatus'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'frontendNamespace'
+    | 'frontendId'
     | 'governanceStatus'
-    | 'isActive'
     | 'lastBuildTimestamp'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
     readonly buildArtifacts: BuildArtifact.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
     readonly dependencyManifests: DependencyManifest.ObjectSet;
-    readonly governingSpec: $SingleLinkAccessor<KotodamaSpec>;
-    readonly pageTemplates: PageTemplate.ObjectSet;
+    readonly governingSpecs: KotodamaSpec.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly sourceMigration: $SingleLinkAccessor<MigrationRecord>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ApplicationName'
+     *   display name: 'AppName'
      */
-    readonly applicationName: $PropType['string'] | undefined;
+    readonly appName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'BuildTool'
+     *   display name: 'BuildCount'
      */
-    readonly buildTool: $PropType['string'] | undefined;
+    readonly buildCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'BuildStatus'
+     */
+    readonly buildStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,9 +99,9 @@ export namespace FormApplication {
     /**
      *   property status: active
      *
-     *   display name: 'FrontendNamespace'
+     *   display name: 'FrontendId'
      */
-    readonly frontendNamespace: $PropType['string'] | undefined;
+    readonly frontendId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -92,15 +111,21 @@ export namespace FormApplication {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
-     */
-    readonly isActive: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'LastBuildTimestamp'
      */
     readonly lastBuildTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -143,7 +168,7 @@ export interface FormApplication extends $ObjectTypeDefinition {
     strictProps: FormApplication.StrictProps;
     requiredProps: 'entityId';
     apiName: 'FormApplication';
-    description: 'A ClojureScript-based frontend application that renders dynamic forms for the Itonami platform.';
+    description: 'A registered Itonami forms frontend application with its build lifecycle state.';
     displayName: 'Form Application';
     icon: {
       type: 'blueprint';
@@ -152,16 +177,18 @@ export interface FormApplication extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       buildArtifacts: $ObjectMetadata.Link<BuildArtifact, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
       dependencyManifests: $ObjectMetadata.Link<DependencyManifest, true>;
-      governingSpec: $ObjectMetadata.Link<KotodamaSpec, false>;
-      pageTemplates: $ObjectMetadata.Link<PageTemplate, true>;
+      governingSpecs: $ObjectMetadata.Link<KotodamaSpec, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      sourceMigration: $ObjectMetadata.Link<MigrationRecord, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -170,15 +197,27 @@ export interface FormApplication extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ApplicationName'
+       *   display name: 'AppName'
        */
-      applicationName: $PropertyDef<'string', 'nullable', 'single'>;
+      appName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'BuildTool'
+       *   display name: 'BuildCount'
        */
-      buildTool: $PropertyDef<'string', 'nullable', 'single'>;
+      buildCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'BuildStatus'
+       */
+      buildStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,9 +245,9 @@ export interface FormApplication extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FrontendNamespace'
+       *   display name: 'FrontendId'
        */
-      frontendNamespace: $PropertyDef<'string', 'nullable', 'single'>;
+      frontendId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -218,15 +257,21 @@ export interface FormApplication extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
-       */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'LastBuildTimestamp'
        */
       lastBuildTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

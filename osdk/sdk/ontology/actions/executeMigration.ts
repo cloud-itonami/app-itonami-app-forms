@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace executeMigration {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -29,23 +35,17 @@ export namespace executeMigration {
       nullable: false;
       type: 'string';
     };
-    executedTimestamp: {
-      displayName: 'ExecutedTimestamp';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    fromVersion: {
-      displayName: 'FromVersion';
+    executionTimestamp: {
+      displayName: 'ExecutionTimestamp';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'timestamp';
     };
     governanceStatus: {
       displayName: 'GovernanceStatus';
@@ -65,10 +65,22 @@ export namespace executeMigration {
       nullable: false;
       type: 'string';
     };
-    toVersion: {
-      displayName: 'ToVersion';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    recordsAffected: {
+      displayName: 'RecordsAffected';
       multiplicity: false;
       nullable: false;
+      type: 'integer';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,20 +98,20 @@ export namespace executeMigration {
   };
 
   /**
-   * Runs the migration between two Kotodama specification versions and records the outcome.
+   * Runs the migration defined in migration.edn against the target form application, recording affected records.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
-    readonly executedTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
-
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly fromVersion: ActionParam.PrimitiveType<'string'>;
+    readonly executionTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
@@ -107,7 +119,11 @@ export namespace executeMigration {
 
     readonly migrationName: ActionParam.PrimitiveType<'string'>;
 
-    readonly toVersion: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly recordsAffected: ActionParam.PrimitiveType<'integer'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace executeMigration {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Runs the migration between two Kotodama specification versions and records the outcome.
+     * Runs the migration defined in migration.edn against the target form application, recording affected records.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: executeMigration.Params,
@@ -132,29 +148,31 @@ export namespace executeMigration {
 }
 
 /**
- * Runs the migration between two Kotodama specification versions and records the outcome.
+ * Runs the migration defined in migration.edn against the target form application, recording affected records.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
- * @param {ActionParam.PrimitiveType<"timestamp">} [executedTimestamp]
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} fromVersion
+ * @param {ActionParam.PrimitiveType<"timestamp">} executionTimestamp
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isReversible]
  * @param {ActionParam.PrimitiveType<"string">} migrationName
- * @param {ActionParam.PrimitiveType<"string">} toVersion
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"integer">} recordsAffected
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface executeMigration extends ActionDefinition<executeMigration.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'executeMigration';
-    description: 'Runs the migration between two Kotodama specification versions and records the outcome.';
+    description: 'Runs the migration defined in migration.edn against the target form application, recording affected records.';
     displayName: 'Execute Migration';
     modifiedEntities: {
       MigrationRecord: {

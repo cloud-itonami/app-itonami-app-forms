@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { KotodamaSpec } from './KotodamaSpec.js';
+import type { FormApplication } from './FormApplication.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +17,32 @@ import type {
 
 export namespace MigrationRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
-    | 'executedTimestamp'
     | 'executionMode'
-    | 'fromVersion'
+    | 'executionTimestamp'
     | 'governanceStatus'
     | 'isReversible'
     | 'migrationName'
-    | 'toVersion'
+    | 'ontologyVerificationState'
+    | 'recordsAffected'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly sourceSpec: KotodamaSpec.ObjectSet;
+    readonly affectedApplications: FormApplication.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -56,21 +64,15 @@ export namespace MigrationRecord {
     /**
      *   property status: active
      *
-     *   display name: 'ExecutedTimestamp'
-     */
-    readonly executedTimestamp: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'FromVersion'
+     *   display name: 'ExecutionTimestamp'
      */
-    readonly fromVersion: $PropType['string'] | undefined;
+    readonly executionTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -92,9 +94,21 @@ export namespace MigrationRecord {
     /**
      *   property status: active
      *
-     *   display name: 'ToVersion'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly toVersion: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RecordsAffected'
+     */
+    readonly recordsAffected: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +151,7 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
     strictProps: MigrationRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'MigrationRecord';
-    description: 'A record tracking schema or data migration between Kotodama specification versions.';
+    description: 'A record of a schema or data migration executed against the forms ontology.';
     displayName: 'Migration Record';
     icon: {
       type: 'blueprint';
@@ -146,18 +160,24 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      sourceSpec: $ObjectMetadata.Link<KotodamaSpec, true>;
+      affectedApplications: $ObjectMetadata.Link<FormApplication, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,21 +199,15 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ExecutedTimestamp'
-       */
-      executedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'FromVersion'
+       *   display name: 'ExecutionTimestamp'
        */
-      fromVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      executionTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,9 +229,21 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ToVersion'
+       *   display name: 'OntologyVerificationState'
        */
-      toVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RecordsAffected'
+       */
+      recordsAffected: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

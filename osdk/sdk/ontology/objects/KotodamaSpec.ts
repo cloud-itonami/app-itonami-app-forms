@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { FormApplication } from './FormApplication.js';
-import type { MigrationRecord } from './MigrationRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +17,38 @@ import type {
 
 export namespace KotodamaSpec {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'conceptCount'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'fieldCount'
-    | 'formSchemaHash'
     | 'governanceStatus'
     | 'isLocked'
-    | 'lastModifiedTimestamp'
+    | 'lockedTimestamp'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'specVersion'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly migrationRecords: $SingleLinkAccessor<MigrationRecord>;
-    readonly targetApplications: FormApplication.ObjectSet;
+    readonly governedApplication: $SingleLinkAccessor<FormApplication>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConceptCount'
+     */
+    readonly conceptCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -64,18 +76,6 @@ export namespace KotodamaSpec {
     /**
      *   property status: active
      *
-     *   display name: 'FieldCount'
-     */
-    readonly fieldCount: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'FormSchemaHash'
-     */
-    readonly formSchemaHash: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
@@ -88,9 +88,21 @@ export namespace KotodamaSpec {
     /**
      *   property status: active
      *
-     *   display name: 'LastModifiedTimestamp'
+     *   display name: 'LockedTimestamp'
      */
-    readonly lastModifiedTimestamp: $PropType['timestamp'] | undefined;
+    readonly lockedTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,8 +151,8 @@ export interface KotodamaSpec extends $ObjectTypeDefinition {
     strictProps: KotodamaSpec.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KotodamaSpec';
-    description: 'A Kotodama S-form specification document that defines form structure and behavior for the Itonami platform.';
-    displayName: 'Kotodama S-Form Specification';
+    description: 'A Kotoba S-form specification governing ontology object constraints and invariants.';
+    displayName: 'Kotodama Specification';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -148,19 +160,30 @@ export interface KotodamaSpec extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      migrationRecords: $ObjectMetadata.Link<MigrationRecord, false>;
-      targetApplications: $ObjectMetadata.Link<FormApplication, true>;
+      governedApplication: $ObjectMetadata.Link<FormApplication, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConceptCount'
+       */
+      conceptCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -188,18 +211,6 @@ export interface KotodamaSpec extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FieldCount'
-       */
-      fieldCount: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'FormSchemaHash'
-       */
-      formSchemaHash: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
@@ -212,9 +223,21 @@ export interface KotodamaSpec extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastModifiedTimestamp'
+       *   display name: 'LockedTimestamp'
        */
-      lastModifiedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lockedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
