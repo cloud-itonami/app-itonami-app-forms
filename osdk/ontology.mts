@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-app-forms under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,21 +128,24 @@ export const objFormApplication = defineObject({
   apiName: "FormApplication",
   displayName: "Form Application",
   pluralDisplayName: "Form Applications",
-  description: "A ClojureScript-based frontend application that renders dynamic forms for the Itonami platform.",
+  description: "A registered Itonami forms frontend application with its build lifecycle state.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    applicationName: str(),
-    frontendNamespace: str(),
-    buildTool: str(),
-    isActive: bool(),
+    appName: str(),
+    frontendId: str(),
+    buildStatus: str(),
     lastBuildTimestamp: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    buildCount: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,93 +155,23 @@ export const objBuildArtifact = defineObject({
   apiName: "BuildArtifact",
   displayName: "Build Artifact",
   pluralDisplayName: "Build Artifacts",
-  description: "A compiled output artifact produced from a form application build pipeline.",
+  description: "A produced build output artifact associated with a form application build cycle.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    artifactVersion: str(),
-    buildStatus: str(),
-    buildDurationSeconds: int(),
-    isDeployed: bool(),
+    artifactDigest: str(),
     buildTimestamp: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objKotodamaSpec = defineObject({
-  apiName: "KotodamaSpec",
-  displayName: "Kotodama S-Form Specification",
-  pluralDisplayName: "Kotodama S-Form Specifications",
-  description: "A Kotodama S-form specification document that defines form structure and behavior for the Itonami platform.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    specVersion: str(),
-    formSchemaHash: str(),
-    fieldCount: int(),
-    isLocked: bool(),
-    lastModifiedTimestamp: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objMigrationRecord = defineObject({
-  apiName: "MigrationRecord",
-  displayName: "Migration Record",
-  pluralDisplayName: "Migration Records",
-  description: "A record tracking schema or data migration between Kotodama specification versions.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    migrationName: str(),
-    fromVersion: str(),
-    toVersion: str(),
-    isReversible: bool(),
-    executedTimestamp: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objPageTemplate = defineObject({
-  apiName: "PageTemplate",
-  displayName: "Page Template",
-  pluralDisplayName: "Page Templates",
-  description: "An HTML page template used to render form frontends via the gen-page script.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    templateName: str(),
-    templatePath: str(),
-    renderEngine: str(),
-    isActive: bool(),
-    createdTimestamp: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    artifactSizeBytes: int(),
+    isDeployed: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -204,28 +181,108 @@ export const objDependencyManifest = defineObject({
   apiName: "DependencyManifest",
   displayName: "Dependency Manifest",
   pluralDisplayName: "Dependency Manifests",
-  description: "A manifest tracking external dependencies (npm, Clojure) for a form application build environment.",
+  description: "Resolved dependency tree for a form application build, tracking ClojureScript and npm dependencies.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    manifestType: str(),
+    manifestDigest: str(),
     dependencyCount: int(),
-    hasLockFile: bool(),
-    lastResolvedTimestamp: ts(),
-    manifestPath: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    resolvedTimestamp: ts(),
+    hasConflicts: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkProducesBuildArtifact = defineLink({
-  apiName: "producesBuildArtifact",
+export const objKotodamaSpec = defineObject({
+  apiName: "KotodamaSpec",
+  displayName: "Kotodama Specification",
+  pluralDisplayName: "Kotodama Specifications",
+  description: "A Kotoba S-form specification governing ontology object constraints and invariants.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    specVersion: str(),
+    isLocked: bool(),
+    lockedTimestamp: ts(),
+    conceptCount: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objPageTemplate = defineObject({
+  apiName: "PageTemplate",
+  displayName: "Page Template",
+  pluralDisplayName: "Page Templates",
+  description: "An HTML page template used for generating form frontend pages.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    templateName: str(),
+    templatePath: str(),
+    isActive: bool(),
+    lastModified: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objMigrationRecord = defineObject({
+  apiName: "MigrationRecord",
+  displayName: "Migration Record",
+  pluralDisplayName: "Migration Records",
+  description: "A record of a schema or data migration executed against the forms ontology.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    migrationName: str(),
+    executionTimestamp: ts(),
+    recordsAffected: int(),
+    isReversible: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkFormApplicationHasBuildArtifact = defineLink({
+  apiName: "formApplicationHasBuildArtifact",
   one: {
     object: objFormApplication,
     metadata: {
@@ -238,86 +295,17 @@ export const linkProducesBuildArtifact = defineLink({
   toMany: {
     object: objBuildArtifact,
     metadata: {
-      apiName: "sourceApplication",
-      displayName: "sourceApplication",
-      pluralDisplayName: "sourceApplication",
+      apiName: "parentApplication",
+      displayName: "parentApplication",
+      pluralDisplayName: "parentApplication",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkDefinesFormSchema = defineLink({
-  apiName: "definesFormSchema",
-  one: {
-    object: objKotodamaSpec,
-    metadata: {
-      apiName: "targetApplications",
-      displayName: "targetApplications",
-      pluralDisplayName: "targetApplications",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objFormApplication,
-    metadata: {
-      apiName: "governingSpec",
-      displayName: "governingSpec",
-      pluralDisplayName: "governingSpec",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkMigratesBetweenSpecs = defineLink({
-  apiName: "migratesBetweenSpecs",
-  one: {
-    object: objMigrationRecord,
-    metadata: {
-      apiName: "sourceSpec",
-      displayName: "sourceSpec",
-      pluralDisplayName: "sourceSpec",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objKotodamaSpec,
-    metadata: {
-      apiName: "migrationRecords",
-      displayName: "migrationRecords",
-      pluralDisplayName: "migrationRecords",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkRendersViaTemplate = defineLink({
-  apiName: "rendersViaTemplate",
-  one: {
-    object: objFormApplication,
-    metadata: {
-      apiName: "pageTemplates",
-      displayName: "pageTemplates",
-      pluralDisplayName: "pageTemplates",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objPageTemplate,
-    metadata: {
-      apiName: "renderedApplications",
-      displayName: "renderedApplications",
-      pluralDisplayName: "renderedApplications",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkDeclaresDependencies = defineLink({
-  apiName: "declaresDependencies",
+export const linkFormApplicationHasDependencyManifest = defineLink({
+  apiName: "formApplicationHasDependencyManifest",
   one: {
     object: objFormApplication,
     metadata: {
@@ -330,64 +318,141 @@ export const linkDeclaresDependencies = defineLink({
   toMany: {
     object: objDependencyManifest,
     metadata: {
-      apiName: "declaringApplication",
-      displayName: "declaringApplication",
-      pluralDisplayName: "declaringApplication",
+      apiName: "parentApplication",
+      displayName: "parentApplication",
+      pluralDisplayName: "parentApplication",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkBuildArtifactUsesPageTemplate = defineLink({
+  apiName: "buildArtifactUsesPageTemplate",
+  one: {
+    object: objBuildArtifact,
+    metadata: {
+      apiName: "usedPageTemplates",
+      displayName: "usedPageTemplates",
+      pluralDisplayName: "usedPageTemplates",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objPageTemplate,
+    metadata: {
+      apiName: "sourceArtifact",
+      displayName: "sourceArtifact",
+      pluralDisplayName: "sourceArtifact",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkFormApplicationGovernedByKotodamaSpec = defineLink({
+  apiName: "formApplicationGovernedByKotodamaSpec",
+  one: {
+    object: objFormApplication,
+    metadata: {
+      apiName: "governingSpecs",
+      displayName: "governingSpecs",
+      pluralDisplayName: "governingSpecs",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objKotodamaSpec,
+    metadata: {
+      apiName: "governedApplication",
+      displayName: "governedApplication",
+      pluralDisplayName: "governedApplication",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkMigrationRecordAffectsFormApplication = defineLink({
+  apiName: "migrationRecordAffectsFormApplication",
+  one: {
+    object: objMigrationRecord,
+    metadata: {
+      apiName: "affectedApplications",
+      displayName: "affectedApplications",
+      pluralDisplayName: "affectedApplications",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objFormApplication,
+    metadata: {
+      apiName: "sourceMigration",
+      displayName: "sourceMigration",
+      pluralDisplayName: "sourceMigration",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "itonamiFormsBuildToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiFormsBuildGovernedRecords",
+      displayName: "itonamiFormsBuildGovernedRecords",
+      pluralDisplayName: "itonamiFormsBuildGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objFormApplication,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "itonamiFormsBuildToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiFormsBuildDomainItems",
+      displayName: "itonamiFormsBuildDomainItems",
+      pluralDisplayName: "itonamiFormsBuildDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objFormApplication,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionTriggerFormBuild = defineCreateObjectAction({
-  objectType: objBuildArtifact,
+  objectType: objFormApplication,
   apiName: "trigger-form-build",
   displayName: "Trigger Form Build",
-  description: "Initiates a new build for the specified form application, producing a new build artifact.",
+  description: "Initiates a new build cycle for the specified form application, resolving dependencies and producing a build artifact.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    artifactVersion: reqStr(),
+    appName: reqStr(),
+    frontendId: reqStr(),
     buildStatus: reqStr(),
-    buildDurationSeconds: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionLockKotodamaSpec = defineCreateObjectAction({
-  objectType: objKotodamaSpec,
-  apiName: "lock-kotodama-spec",
-  displayName: "Lock Kotodama Spec",
-  description: "Locks a Kotodama S-form specification to prevent further edits until unlocked.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    specVersion: reqStr(),
-    formSchemaHash: reqStr(),
-    fieldCount: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionExecuteMigration = defineCreateObjectAction({
-  objectType: objMigrationRecord,
-  apiName: "execute-migration",
-  displayName: "Execute Migration",
-  description: "Runs the migration between two Kotodama specification versions and records the outcome.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    migrationName: reqStr(),
-    fromVersion: reqStr(),
-    toVersion: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -400,13 +465,32 @@ export const actionDeployBuildArtifact = defineCreateObjectAction({
   objectType: objBuildArtifact,
   apiName: "deploy-build-artifact",
   displayName: "Deploy Build Artifact",
-  description: "Deploys a successfully built artifact to the target environment.",
+  description: "Deploys a validated build artifact to the target environment, updating its deployment status.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    artifactVersion: reqStr(),
-    buildStatus: reqStr(),
-    buildDurationSeconds: reqInt(),
+    artifactDigest: reqStr(),
+    buildTimestamp: reqTs(),
+    artifactSizeBytes: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionLockKotodamaSpec = defineCreateObjectAction({
+  objectType: objKotodamaSpec,
+  apiName: "lock-kotodama-spec",
+  displayName: "Lock Kotodama Specification",
+  description: "Locks the Kotodama S-form specification to prevent further edits, recording the lock timestamp.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    specVersion: reqStr(),
+    isLocked: reqBool(),
+    lockedTimestamp: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -419,13 +503,32 @@ export const actionResolveDependencies = defineCreateObjectAction({
   objectType: objDependencyManifest,
   apiName: "resolve-dependencies",
   displayName: "Resolve Dependencies",
-  description: "Resolves and locks all declared dependencies for the manifest, updating the lock file.",
+  description: "Executes dependency resolution for the manifest, updating the resolved timestamp and conflict status.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    manifestType: reqStr(),
+    manifestDigest: reqStr(),
     dependencyCount: reqInt(),
-    hasLockFile: reqBool(),
+    resolvedTimestamp: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionExecuteMigration = defineCreateObjectAction({
+  objectType: objMigrationRecord,
+  apiName: "execute-migration",
+  displayName: "Execute Migration",
+  description: "Runs the migration defined in migration.edn against the target form application, recording affected records.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    migrationName: reqStr(),
+    executionTimestamp: reqTs(),
+    recordsAffected: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

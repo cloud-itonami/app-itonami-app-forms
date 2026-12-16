@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace resolveDependencies {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -47,29 +53,35 @@ export namespace resolveDependencies {
       nullable: false;
       type: 'string';
     };
-    hasLockFile: {
-      displayName: 'HasLockFile';
+    hasConflicts: {
+      displayName: 'HasConflicts';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'boolean';
     };
-    lastResolvedTimestamp: {
-      displayName: 'LastResolvedTimestamp';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    manifestPath: {
-      displayName: 'ManifestPath';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    manifestType: {
-      displayName: 'ManifestType';
+    manifestDigest: {
+      displayName: 'ManifestDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    resolvedTimestamp: {
+      displayName: 'ResolvedTimestamp';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,9 +98,11 @@ export namespace resolveDependencies {
   };
 
   /**
-   * Resolves and locks all declared dependencies for the manifest, updating the lock file.
+   * Executes dependency resolution for the manifest, updating the resolved timestamp and conflict status.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly dependencyCount: ActionParam.PrimitiveType<'integer'>;
@@ -101,13 +115,15 @@ export namespace resolveDependencies {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly hasLockFile: ActionParam.PrimitiveType<'boolean'>;
+    readonly hasConflicts?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly lastResolvedTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly manifestDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly manifestPath?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly manifestType: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly resolvedTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace resolveDependencies {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Resolves and locks all declared dependencies for the manifest, updating the lock file.
+     * Executes dependency resolution for the manifest, updating the resolved timestamp and conflict status.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: resolveDependencies.Params,
@@ -132,29 +148,31 @@ export namespace resolveDependencies {
 }
 
 /**
- * Resolves and locks all declared dependencies for the manifest, updating the lock file.
+ * Executes dependency resolution for the manifest, updating the resolved timestamp and conflict status.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"integer">} dependencyCount
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} hasLockFile
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastResolvedTimestamp]
- * @param {ActionParam.PrimitiveType<"string">} [manifestPath]
- * @param {ActionParam.PrimitiveType<"string">} manifestType
+ * @param {ActionParam.PrimitiveType<"boolean">} [hasConflicts]
+ * @param {ActionParam.PrimitiveType<"string">} manifestDigest
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} resolvedTimestamp
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface resolveDependencies extends ActionDefinition<resolveDependencies.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'resolveDependencies';
-    description: 'Resolves and locks all declared dependencies for the manifest, updating the lock file.';
+    description: 'Executes dependency resolution for the manifest, updating the resolved timestamp and conflict status.';
     displayName: 'Resolve Dependencies';
     modifiedEntities: {
       DependencyManifest: {

@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { FormApplication } from './FormApplication.js';
+import type { BuildArtifact } from './BuildArtifact.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,36 +17,38 @@ import type {
 
 export namespace PageTemplate {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'createdTimestamp'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isActive'
-    | 'renderEngine'
+    | 'lastModified'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'templateName'
     | 'templatePath'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly renderedApplications: $SingleLinkAccessor<FormApplication>;
+    readonly sourceArtifact: $SingleLinkAccessor<BuildArtifact>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CreatedTimestamp'
+     *   display name: 'CreatedAt'
      */
-    readonly createdTimestamp: $PropType['timestamp'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -80,9 +82,21 @@ export namespace PageTemplate {
     /**
      *   property status: active
      *
-     *   display name: 'RenderEngine'
+     *   display name: 'LastModified'
      */
-    readonly renderEngine: $PropType['string'] | undefined;
+    readonly lastModified: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +151,7 @@ export interface PageTemplate extends $ObjectTypeDefinition {
     strictProps: PageTemplate.StrictProps;
     requiredProps: 'entityId';
     apiName: 'PageTemplate';
-    description: 'An HTML page template used to render form frontends via the gen-page script.';
+    description: 'An HTML page template used for generating form frontend pages.';
     displayName: 'Page Template';
     icon: {
       type: 'blueprint';
@@ -146,13 +160,13 @@ export interface PageTemplate extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      renderedApplications: $ObjectMetadata.Link<FormApplication, false>;
+      sourceArtifact: $ObjectMetadata.Link<BuildArtifact, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,15 +175,15 @@ export interface PageTemplate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CreatedTimestamp'
+       *   display name: 'CreatedAt'
        */
-      createdTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,9 +217,21 @@ export interface PageTemplate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RenderEngine'
+       *   display name: 'LastModified'
        */
-      renderEngine: $PropertyDef<'string', 'nullable', 'single'>;
+      lastModified: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -2,115 +2,135 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.itonamiformsfrontend.ontology
+(ontology cloud.itonami.itonamiformsbuild.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-app-forms")
-  (:iri-base "https://itonami.cloud/ns/itonami-forms-frontend#")
+  (:iri-base "https://itonami.cloud/ns/itonami-forms-build#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :itonami-forms-frontend/FormApplication
+  (class :itonami-forms-build/FormApplication
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-forms-frontend/DomainGovernedArtifact])
-    (:primary-key :itonami-forms-frontend/entityId)
-    (:required [:itonami-forms-frontend/entityId :itonami-forms-frontend/applicationName :itonami-forms-frontend/frontendNamespace :itonami-forms-frontend/buildTool :itonami-forms-frontend/isActive :itonami-forms-frontend/lastBuildTimestamp])
-    (:invariant "A FormApplication must have at least one BuildArtifact before it can be marked active.")
-    (:meaning "governor"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-forms-build/entityId)
+    (:required [:itonami-forms-build/entityId :itonami-forms-build/appName :itonami-forms-build/frontendId :itonami-forms-build/buildStatus :itonami-forms-build/lastBuildTimestamp :itonami-forms-build/buildCount])
+    (:invariant "BuildArtifact.isDeployed == true implies parent FormApplication.buildStatus == 'VALIDATED'")
+    (:meaning "Enforces that a BuildArtifact cannot be deployed unless its parent FormApplication has passed validation."))
 
-  (class :itonami-forms-frontend/BuildArtifact
+  (class :itonami-forms-build/BuildArtifact
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-forms-frontend/DomainGovernedArtifact])
-    (:primary-key :itonami-forms-frontend/entityId)
-    (:required [:itonami-forms-frontend/entityId :itonami-forms-frontend/artifactVersion :itonami-forms-frontend/buildStatus :itonami-forms-frontend/buildDurationSeconds :itonami-forms-frontend/isDeployed :itonami-forms-frontend/buildTimestamp])
-    (:invariant "MigrationRecord.fromVersion and toVersion must reference existing KotodamaSpec entities with compatible schema hashes.")
-    (:meaning "validator"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-forms-build/entityId)
+    (:required [:itonami-forms-build/entityId :itonami-forms-build/artifactDigest :itonami-forms-build/buildTimestamp :itonami-forms-build/artifactSizeBytes :itonami-forms-build/isDeployed])
+    (:invariant "KotodamaSpec.isLocked == true implies no property mutations after lockedTimestamp")
+    (:meaning "Guarantees that a locked KotodamaSpec cannot be modified."))
 
-  (class :itonami-forms-frontend/KotodamaSpec
+  (class :itonami-forms-build/DependencyManifest
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-forms-frontend/DomainGovernedArtifact])
-    (:primary-key :itonami-forms-frontend/entityId)
-    (:required [:itonami-forms-frontend/entityId :itonami-forms-frontend/specVersion :itonami-forms-frontend/formSchemaHash :itonami-forms-frontend/fieldCount :itonami-forms-frontend/isLocked :itonami-forms-frontend/lastModifiedTimestamp])
-    (:invariant "Once a BuildArtifact is marked as deployed, its artifactVersion and buildStatus must not be modified.")
-    (:meaning "guardian"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-forms-build/entityId)
+    (:required [:itonami-forms-build/entityId :itonami-forms-build/manifestDigest :itonami-forms-build/dependencyCount :itonami-forms-build/resolvedTimestamp :itonami-forms-build/hasConflicts])
+    (:invariant "FormApplication.buildStatus in ['BUILDING','DEPLOYED'] implies parent DependencyManifest.hasConflicts == false")
+    (:meaning "Ensures dependency manifests are fully resolved before build execution."))
 
-  (class :itonami-forms-frontend/MigrationRecord
+  (class :itonami-forms-build/KotodamaSpec
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-forms-frontend/DomainGovernedArtifact])
-    (:primary-key :itonami-forms-frontend/entityId)
-    (:required [:itonami-forms-frontend/entityId :itonami-forms-frontend/migrationName :itonami-forms-frontend/fromVersion :itonami-forms-frontend/toVersion :itonami-forms-frontend/isReversible :itonami-forms-frontend/executedTimestamp])
-    (:invariant "A FormApplication cannot trigger a build unless all associated DependencyManifests have hasLockFile set to true.")
-    (:meaning "enforcer"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-forms-build/entityId)
+    (:required [:itonami-forms-build/entityId :itonami-forms-build/specVersion :itonami-forms-build/isLocked :itonami-forms-build/lockedTimestamp :itonami-forms-build/conceptCount])
+    (:invariant "MigrationRecord.isReversible == false implies executionMode == 'VALIDATE_AND_EXECUTE'")
+    (:meaning "Tracks whether a migration can be safely rolled back."))
 
-  (class :itonami-forms-frontend/PageTemplate
+  (class :itonami-forms-build/PageTemplate
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-forms-frontend/DomainGovernedArtifact])
-    (:primary-key :itonami-forms-frontend/entityId)
-    (:required [:itonami-forms-frontend/entityId :itonami-forms-frontend/templateName :itonami-forms-frontend/templatePath :itonami-forms-frontend/renderEngine :itonami-forms-frontend/isActive :itonami-forms-frontend/createdTimestamp])
-    (:invariant "A PageTemplate can only be bound to a FormApplication whose frontendNamespace matches the template's renderEngine configuration.")
-    (:meaning "coordinator"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-forms-build/entityId)
+    (:required [:itonami-forms-build/entityId :itonami-forms-build/templateName :itonami-forms-build/templatePath :itonami-forms-build/isActive :itonami-forms-build/lastModified])
+    (:invariant "BuildArtifact.isDeployed == true implies parent FormApplication.egressPermitted == true")
+    (:meaning "Enforces Green-Cross ADR-2608130100 egress posture for build artifacts."))
 
-  (class :itonami-forms-frontend/DependencyManifest
+  (class :itonami-forms-build/MigrationRecord
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-forms-frontend/DomainGovernedArtifact])
-    (:primary-key :itonami-forms-frontend/entityId)
-    (:required [:itonami-forms-frontend/entityId :itonami-forms-frontend/manifestType :itonami-forms-frontend/dependencyCount :itonami-forms-frontend/hasLockFile :itonami-forms-frontend/lastResolvedTimestamp :itonami-forms-frontend/manifestPath])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-forms-build/entityId)
+    (:required [:itonami-forms-build/entityId :itonami-forms-build/migrationName :itonami-forms-build/executionTimestamp :itonami-forms-build/recordsAffected :itonami-forms-build/isReversible])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A manifest tracking external dependencies (npm, Clojure) for a form application build environment."))
+    (:meaning "A record of a schema or data migration executed against the forms ontology."))
 
-  (relation :itonami-forms-frontend/producesBuildArtifact
-    (:from :itonami-forms-frontend/FormApplication)
-    (:to :itonami-forms-frontend/BuildArtifact)
-    (:foreign-key :itonami-forms-frontend/entityId))
+  (relation :itonami-forms-build/formApplicationHasBuildArtifact
+    (:from :itonami-forms-build/FormApplication)
+    (:to :itonami-forms-build/BuildArtifact)
+    (:foreign-key :itonami-forms-build/entityId))
 
-  (relation :itonami-forms-frontend/definesFormSchema
-    (:from :itonami-forms-frontend/KotodamaSpec)
-    (:to :itonami-forms-frontend/FormApplication)
-    (:foreign-key :itonami-forms-frontend/entityId))
+  (relation :itonami-forms-build/formApplicationHasDependencyManifest
+    (:from :itonami-forms-build/FormApplication)
+    (:to :itonami-forms-build/DependencyManifest)
+    (:foreign-key :itonami-forms-build/entityId))
 
-  (relation :itonami-forms-frontend/migratesBetweenSpecs
-    (:from :itonami-forms-frontend/MigrationRecord)
-    (:to :itonami-forms-frontend/KotodamaSpec)
-    (:foreign-key :itonami-forms-frontend/entityId))
+  (relation :itonami-forms-build/buildArtifactUsesPageTemplate
+    (:from :itonami-forms-build/BuildArtifact)
+    (:to :itonami-forms-build/PageTemplate)
+    (:foreign-key :itonami-forms-build/entityId))
 
-  (relation :itonami-forms-frontend/rendersViaTemplate
-    (:from :itonami-forms-frontend/FormApplication)
-    (:to :itonami-forms-frontend/PageTemplate)
-    (:foreign-key :itonami-forms-frontend/entityId))
+  (relation :itonami-forms-build/formApplicationGovernedByKotodamaSpec
+    (:from :itonami-forms-build/FormApplication)
+    (:to :itonami-forms-build/KotodamaSpec)
+    (:foreign-key :itonami-forms-build/entityId))
 
-  (relation :itonami-forms-frontend/declaresDependencies
-    (:from :itonami-forms-frontend/FormApplication)
-    (:to :itonami-forms-frontend/DependencyManifest)
-    (:foreign-key :itonami-forms-frontend/entityId))
+  (relation :itonami-forms-build/migrationRecordAffectsFormApplication
+    (:from :itonami-forms-build/MigrationRecord)
+    (:to :itonami-forms-build/FormApplication)
+    (:foreign-key :itonami-forms-build/entityId))
 
-  (action :itonami-forms-frontend/trigger-form-build
-    (:target :itonami-forms-frontend/BuildArtifact)
+  (cross-relation :itonami-forms-build/itonamiFormsBuildToRepositoryAnchor
+    (:from :itonami-forms-build/FormApplication)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :itonami-forms-build/repositoryAnchorId))
+
+  (cross-relation :itonami-forms-build/itonamiFormsBuildToCanonicalParent
+    (:from :itonami-forms-build/FormApplication)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :itonami-forms-build/canonicalTargetId))
+
+  (action :itonami-forms-build/trigger-form-build
+    (:target :itonami-forms-build/FormApplication)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Initiates a new build for the specified form application, producing a new build artifact."))
+    (:meaning "Initiates a new build cycle for the specified form application, resolving dependencies and producing a build artifact."))
 
-  (action :itonami-forms-frontend/lock-kotodama-spec
-    (:target :itonami-forms-frontend/KotodamaSpec)
+  (action :itonami-forms-build/deploy-build-artifact
+    (:target :itonami-forms-build/BuildArtifact)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Locks a Kotodama S-form specification to prevent further edits until unlocked."))
+    (:meaning "Deploys a validated build artifact to the target environment, updating its deployment status."))
 
-  (action :itonami-forms-frontend/execute-migration
-    (:target :itonami-forms-frontend/MigrationRecord)
+  (action :itonami-forms-build/lock-kotodama-spec
+    (:target :itonami-forms-build/KotodamaSpec)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Runs the migration between two Kotodama specification versions and records the outcome."))
+    (:meaning "Locks the Kotodama S-form specification to prevent further edits, recording the lock timestamp."))
 
-  (action :itonami-forms-frontend/deploy-build-artifact
-    (:target :itonami-forms-frontend/BuildArtifact)
+  (action :itonami-forms-build/resolve-dependencies
+    (:target :itonami-forms-build/DependencyManifest)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Deploys a successfully built artifact to the target environment."))
+    (:meaning "Executes dependency resolution for the manifest, updating the resolved timestamp and conflict status."))
 
-  (action :itonami-forms-frontend/resolve-dependencies
-    (:target :itonami-forms-frontend/DependencyManifest)
+  (action :itonami-forms-build/execute-migration
+    (:target :itonami-forms-build/MigrationRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Resolves and locks all declared dependencies for the manifest, updating the lock file."))
+    (:meaning "Runs the migration defined in migration.edn against the target form application, recording affected records."))
 
 )

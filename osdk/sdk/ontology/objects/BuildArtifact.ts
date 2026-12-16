@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { FormApplication } from './FormApplication.js';
+import type { PageTemplate } from './PageTemplate.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,48 +18,51 @@ import type {
 
 export namespace BuildArtifact {
   export type PropertyKeys =
-    | 'artifactVersion'
-    | 'buildDurationSeconds'
-    | 'buildStatus'
+    | 'artifactDigest'
+    | 'artifactSizeBytes'
     | 'buildTimestamp'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isDeployed'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly sourceApplication: $SingleLinkAccessor<FormApplication>;
+    readonly parentApplication: $SingleLinkAccessor<FormApplication>;
+    readonly usedPageTemplates: PageTemplate.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ArtifactVersion'
+     *   display name: 'ArtifactDigest'
      */
-    readonly artifactVersion: $PropType['string'] | undefined;
+    readonly artifactDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'BuildDurationSeconds'
+     *   display name: 'ArtifactSizeBytes'
      */
-    readonly buildDurationSeconds: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'BuildStatus'
-     */
-    readonly buildStatus: $PropType['string'] | undefined;
+    readonly artifactSizeBytes: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'BuildTimestamp'
      */
     readonly buildTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -95,6 +99,18 @@ export namespace BuildArtifact {
      *   display name: 'IsDeployed'
      */
     readonly isDeployed: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +153,7 @@ export interface BuildArtifact extends $ObjectTypeDefinition {
     strictProps: BuildArtifact.StrictProps;
     requiredProps: 'entityId';
     apiName: 'BuildArtifact';
-    description: 'A compiled output artifact produced from a form application build pipeline.';
+    description: 'A produced build output artifact associated with a form application build cycle.';
     displayName: 'Build Artifact';
     icon: {
       type: 'blueprint';
@@ -146,13 +162,14 @@ export interface BuildArtifact extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      sourceApplication: $ObjectMetadata.Link<FormApplication, false>;
+      parentApplication: $ObjectMetadata.Link<FormApplication, false>;
+      usedPageTemplates: $ObjectMetadata.Link<PageTemplate, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,27 +178,27 @@ export interface BuildArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ArtifactVersion'
+       *   display name: 'ArtifactDigest'
        */
-      artifactVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      artifactDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'BuildDurationSeconds'
+       *   display name: 'ArtifactSizeBytes'
        */
-      buildDurationSeconds: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'BuildStatus'
-       */
-      buildStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      artifactSizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'BuildTimestamp'
        */
       buildTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -218,6 +235,18 @@ export interface BuildArtifact extends $ObjectTypeDefinition {
        *   display name: 'IsDeployed'
        */
       isDeployed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

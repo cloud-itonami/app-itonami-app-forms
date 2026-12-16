@@ -11,16 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace triggerFormBuild {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    artifactVersion: {
-      displayName: 'ArtifactVersion';
+    appName: {
+      displayName: 'AppName';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    buildDurationSeconds: {
-      displayName: 'BuildDurationSeconds';
+    buildCount: {
+      displayName: 'BuildCount';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'integer';
     };
     buildStatus: {
@@ -29,11 +29,11 @@ export namespace triggerFormBuild {
       nullable: false;
       type: 'string';
     };
-    buildTimestamp: {
-      displayName: 'BuildTimestamp';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -59,17 +59,35 @@ export namespace triggerFormBuild {
       nullable: false;
       type: 'string';
     };
+    frontendId: {
+      displayName: 'FrontendId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    isDeployed: {
-      displayName: 'IsDeployed';
+    lastBuildTimestamp: {
+      displayName: 'LastBuildTimestamp';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,16 +104,16 @@ export namespace triggerFormBuild {
   };
 
   /**
-   * Initiates a new build for the specified form application, producing a new build artifact.
+   * Initiates a new build cycle for the specified form application, resolving dependencies and producing a build artifact.
    */
   export interface Params {
-    readonly artifactVersion: ActionParam.PrimitiveType<'string'>;
+    readonly appName: ActionParam.PrimitiveType<'string'>;
 
-    readonly buildDurationSeconds: ActionParam.PrimitiveType<'integer'>;
+    readonly buildCount?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly buildStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly buildTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -105,9 +123,15 @@ export namespace triggerFormBuild {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
+    readonly frontendId: ActionParam.PrimitiveType<'string'>;
+
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isDeployed?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly lastBuildTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace triggerFormBuild {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Initiates a new build for the specified form application, producing a new build artifact.
+     * Initiates a new build cycle for the specified form application, resolving dependencies and producing a build artifact.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: triggerFormBuild.Params,
@@ -132,32 +156,35 @@ export namespace triggerFormBuild {
 }
 
 /**
- * Initiates a new build for the specified form application, producing a new build artifact.
+ * Initiates a new build cycle for the specified form application, resolving dependencies and producing a build artifact.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} artifactVersion
- * @param {ActionParam.PrimitiveType<"integer">} buildDurationSeconds
+ * @param {ActionParam.PrimitiveType<"string">} appName
+ * @param {ActionParam.PrimitiveType<"integer">} [buildCount]
  * @param {ActionParam.PrimitiveType<"string">} buildStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [buildTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"string">} frontendId
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isDeployed]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastBuildTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface triggerFormBuild extends ActionDefinition<triggerFormBuild.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'triggerFormBuild';
-    description: 'Initiates a new build for the specified form application, producing a new build artifact.';
+    description: 'Initiates a new build cycle for the specified form application, resolving dependencies and producing a build artifact.';
     displayName: 'Trigger Form Build';
     modifiedEntities: {
-      BuildArtifact: {
+      FormApplication: {
         created: true;
         modified: false;
       };

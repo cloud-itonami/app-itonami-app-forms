@@ -17,24 +17,32 @@ import type {
 
 export namespace DependencyManifest {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'dependencyCount'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'hasLockFile'
-    | 'lastResolvedTimestamp'
-    | 'manifestPath'
-    | 'manifestType'
+    | 'hasConflicts'
+    | 'manifestDigest'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'resolvedTimestamp'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly declaringApplication: $SingleLinkAccessor<FormApplication>;
+    readonly parentApplication: $SingleLinkAccessor<FormApplication>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +82,33 @@ export namespace DependencyManifest {
     /**
      *   property status: active
      *
-     *   display name: 'HasLockFile'
+     *   display name: 'HasConflicts'
      */
-    readonly hasLockFile: $PropType['boolean'] | undefined;
+    readonly hasConflicts: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastResolvedTimestamp'
+     *   display name: 'ManifestDigest'
      */
-    readonly lastResolvedTimestamp: $PropType['timestamp'] | undefined;
+    readonly manifestDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ManifestPath'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly manifestPath: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ManifestType'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly manifestType: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ResolvedTimestamp'
+     */
+    readonly resolvedTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +151,7 @@ export interface DependencyManifest extends $ObjectTypeDefinition {
     strictProps: DependencyManifest.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DependencyManifest';
-    description: 'A manifest tracking external dependencies (npm, Clojure) for a form application build environment.';
+    description: 'Resolved dependency tree for a form application build, tracking ClojureScript and npm dependencies.';
     displayName: 'Dependency Manifest';
     icon: {
       type: 'blueprint';
@@ -146,18 +160,24 @@ export interface DependencyManifest extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      declaringApplication: $ObjectMetadata.Link<FormApplication, false>;
+      parentApplication: $ObjectMetadata.Link<FormApplication, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +217,33 @@ export interface DependencyManifest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HasLockFile'
+       *   display name: 'HasConflicts'
        */
-      hasLockFile: $PropertyDef<'boolean', 'nullable', 'single'>;
+      hasConflicts: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastResolvedTimestamp'
+       *   display name: 'ManifestDigest'
        */
-      lastResolvedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      manifestDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ManifestPath'
+       *   display name: 'OntologyVerificationState'
        */
-      manifestPath: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ManifestType'
+       *   display name: 'RepositoryAnchorId'
        */
-      manifestType: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ResolvedTimestamp'
+       */
+      resolvedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *

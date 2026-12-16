@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace lockKotodamaSpec {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    conceptCount: {
+      displayName: 'ConceptCount';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -35,18 +47,6 @@ export namespace lockKotodamaSpec {
       nullable: false;
       type: 'string';
     };
-    fieldCount: {
-      displayName: 'FieldCount';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
-    formSchemaHash: {
-      displayName: 'FormSchemaHash';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
@@ -56,14 +56,26 @@ export namespace lockKotodamaSpec {
     isLocked: {
       displayName: 'IsLocked';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
     };
-    lastModifiedTimestamp: {
-      displayName: 'LastModifiedTimestamp';
+    lockedTimestamp: {
+      displayName: 'LockedTimestamp';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     specVersion: {
       displayName: 'SpecVersion';
@@ -86,9 +98,13 @@ export namespace lockKotodamaSpec {
   };
 
   /**
-   * Locks a Kotodama S-form specification to prevent further edits until unlocked.
+   * Locks the Kotodama S-form specification to prevent further edits, recording the lock timestamp.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly conceptCount?: ActionParam.PrimitiveType<'integer'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -97,15 +113,15 @@ export namespace lockKotodamaSpec {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly fieldCount: ActionParam.PrimitiveType<'integer'>;
-
-    readonly formSchemaHash: ActionParam.PrimitiveType<'string'>;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isLocked?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isLocked: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly lastModifiedTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly lockedTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly specVersion: ActionParam.PrimitiveType<'string'>;
 
@@ -117,7 +133,7 @@ export namespace lockKotodamaSpec {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Locks a Kotodama S-form specification to prevent further edits until unlocked.
+     * Locks the Kotodama S-form specification to prevent further edits, recording the lock timestamp.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: lockKotodamaSpec.Params,
@@ -132,21 +148,23 @@ export namespace lockKotodamaSpec {
 }
 
 /**
- * Locks a Kotodama S-form specification to prevent further edits until unlocked.
+ * Locks the Kotodama S-form specification to prevent further edits, recording the lock timestamp.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"integer">} [conceptCount]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"integer">} fieldCount
- * @param {ActionParam.PrimitiveType<"string">} formSchemaHash
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isLocked]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastModifiedTimestamp]
+ * @param {ActionParam.PrimitiveType<"boolean">} isLocked
+ * @param {ActionParam.PrimitiveType<"timestamp">} lockedTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} specVersion
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -154,8 +172,8 @@ export namespace lockKotodamaSpec {
 export interface lockKotodamaSpec extends ActionDefinition<lockKotodamaSpec.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'lockKotodamaSpec';
-    description: 'Locks a Kotodama S-form specification to prevent further edits until unlocked.';
-    displayName: 'Lock Kotodama Spec';
+    description: 'Locks the Kotodama S-form specification to prevent further edits, recording the lock timestamp.';
+    displayName: 'Lock Kotodama Specification';
     modifiedEntities: {
       KotodamaSpec: {
         created: true;
